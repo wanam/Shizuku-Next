@@ -1,6 +1,12 @@
 def ksFile = rootProject.file("signing.properties")
+def envStoreFile = System.getenv("KEYSTORE_FILE") ?: project.findProperty("KEYSTORE_FILE")
 def props = new Properties()
-if (ksFile.canRead()) {
+if (envStoreFile) {
+    android.signingConfigs.sign.storeFile file(envStoreFile)
+    android.signingConfigs.sign.storePassword(System.getenv("KEYSTORE_PASSWORD") ?: project.findProperty("KEYSTORE_PASSWORD"))
+    android.signingConfigs.sign.keyAlias(System.getenv("KEYSTORE_ALIAS") ?: project.findProperty("KEYSTORE_ALIAS"))
+    android.signingConfigs.sign.keyPassword(System.getenv("KEYSTORE_ALIAS_PASSWORD") ?: project.findProperty("KEYSTORE_ALIAS_PASSWORD"))
+} else if (ksFile.canRead()) {
     props.load(new FileInputStream(ksFile))
 
     if (props != null) {
